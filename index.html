@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش و مالی تاسیسات</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#312e81">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#4f46e5;--accent2:#06b6d4;--danger:#e11d48;--ok:#059669;--radius:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(135deg,#eef2ff 0%,#ecfeff 100%)}
+header{background:linear-gradient(135deg,#312e81,#0e7490);color:#fff;padding:26px 16px 70px;text-align:center}
+header h1{margin:0;font-size:1.35rem;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:.9rem}
+.wrap{max-width:900px;margin:-50px auto 40px;padding:0 14px}
+.tabs{display:flex;gap:8px;background:#fff;padding:6px;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.12);margin-bottom:16px}
+.tab{flex:1;border:0;background:transparent;padding:12px;border-radius:10px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.card{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(15,23,42,.07)}
+.card h2{margin:0 0 12px;font-size:1.02rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#f8fafc;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #a5b4fc;background:#fff;border-color:transparent}
+input[readonly]{background:#f1f5f9;color:var(--muted)}
+.money{text-align:left;direction:ltr}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:grid;grid-template-columns:1fr 170px 42px;gap:8px;margin-bottom:8px;align-items:center}
+.row.work{grid-template-columns:42px 1fr 42px}
+.btn{border:0;border-radius:11px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:#eef2ff;color:var(--accent)}
+.btn.ok{background:var(--ok)}
+.icon{width:42px;height:42px;padding:0;border:0;border-radius:10px;background:#fee2e2;color:var(--danger);cursor:pointer;font-size:1rem}
+.num-badge{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#eef2ff;color:var(--accent);font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#f1f5f9;margin-top:10px;font-weight:700}
+.line{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed #cbd5e1}
+.line:last-child{border-bottom:0}
+.result{background:linear-gradient(135deg,#312e81,#0e7490);color:#fff}
+.result .muted{color:rgba(255,255,255,.75)}
+.result .big{font-size:1.25rem;font-weight:800}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.actions .btn{flex:1;min-width:180px}
+.hint{font-size:.8rem;color:var(--muted);margin-top:8px;line-height:1.7}
+.sub-title{font-size:.9rem;color:var(--muted);margin:14px 0 8px}
+
+/* ---------- print sheet (screen: hidden) ---------- */
+#finPrint,#repPrint{display:none}
+.sheet{color:#000;background:#fff;font-size:11pt}
+.sheet .org{text-align:center;font-size:17pt;font-weight:800;margin:0 0 6px}
+.sheet .dn{display:flex;justify-content:space-between;font-size:10.5pt;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #000}
+.sheet .ttl{text-align:center;font-weight:800;font-size:12pt;margin:0 0 8px}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:10.5pt}
+.sheet th,.sheet td{border:1px solid #000;padding:4px 6px;text-align:right}
+.sheet th{background:#e5e7eb}
+.sheet td.n{text-align:left;direction:ltr;white-space:nowrap;width:150px}
+.sheet td.c{text-align:center;width:50px}
+.sheet tr.sum td{font-weight:800;background:#f3f4f6}
+.sheet tr.end td{font-weight:800;background:#e5e7eb;font-size:11pt}
+.sheet .sign{display:flex;justify-content:space-between;margin-top:26px;font-size:10.5pt}
+.sheet .sign div{width:160px;border-top:1px solid #000;text-align:center;padding-top:4px}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body[data-print] header,
+  body[data-print] .tabs,
+  body[data-print] .screen{display:none!important}
+  body[data-print="fin"] #finPrint,
+  body[data-print="rep"] #repPrint{display:block!important}
+  .wrap{margin:0!important;padding:0!important;max-width:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>سامانه گزارش و مالی تاسیسات</h1>
+  <p>دفتر فنی نیرو اعتماد</p>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab active" data-tab="fin">💰 بخش مالی</button>
+    <button class="tab" data-tab="rep">📝 بخش گزارشات</button>
+  </nav>
+
+  <!-- ================= مالی ================= -->
+  <section id="fin" class="screen">
+    <div class="card">
+      <h2>مشخصات صورت وضعیت</h2>
+      <div class="grid2">
+        <div><label>ماه</label><select id="finMonth"></select></div>
+        <div><label>سال</label><input id="finYear" inputmode="numeric"></div>
+        <div><label>شماره ردیف (خودکار)</label><input id="finNo" readonly></div>
+        <div><label>تاریخ</label><input id="finDate" placeholder="۱۴۰۵/۱۰/۰۴"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>هزینه‌ها</h2>
+      <div id="expRows"></div>
+      <button class="btn ghost" id="addExp">+ افزودن هزینه</button>
+      <div class="total"><span>جمع کل مخارج</span><span id="expTotal">۰</span></div>
+    </div>
+
+    <div class="card">
+      <h2>پرداختی و کسورات</h2>
+      <label>پرداختی / دریافت مجموعه (تومان)</label>
+      <input id="paid" class="money" inputmode="numeric" placeholder="۰">
+      <div class="sub-title">کسورات (مثلاً طلب از شخص دیگر بابت قسط)</div>
+      <div id="dedRows"></div>
+      <button class="btn ghost" id="addDed">+ افزودن کسر</button>
+      <div class="total"><span>جمع کسورات</span><span id="dedTotal">۰</span></div>
+    </div>
+
+    <div class="card">
+      <h2>طلب از ماه قبل</h2>
+      <label>طلب از ماه قبل (تومان)</label>
+      <input id="prevBal" class="money" inputmode="numeric" placeholder="۰">
+      <div class="hint">این عدد با دکمه «بستن ماه و انتقال» خودکار از ماه قبل منتقل می‌شود. در صورت نیاز می‌توانید دستی اصلاح کنید.</div>
+    </div>
+
+    <div class="card result">
+      <h2>محاسبه نهایی</h2>
+      <div class="line"><span class="muted">طلب از ماه قبل</span><span id="rPrev">۰</span></div>
+      <div class="line"><span class="muted">+ جمع کل مخارج</span><span id="rExp">۰</span></div>
+      <div class="line"><span class="muted">− پرداختی مجموعه</span><span id="rPaid">۰</span></div>
+      <div class="line"><span class="muted">− جمع کسورات</span><span id="rDed">۰</span></div>
+      <div class="total" style="background:rgba(255,255,255,.14);color:#fff">
+        <span id="rEndLabel">طلب تا آخر ماه</span>
+        <span class="big" id="rEnd">۰</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ok" id="printFin">🖨️ خروجی PDF صورت وضعیت</button>
+      <button class="btn" id="carry">📅 بستن ماه و انتقال به ماه بعد</button>
+    </div>
+  </section>
+
+  <!-- ================= گزارشات ================= -->
+  <section id="rep" class="screen" hidden>
+    <div class="card">
+      <h2>مشخصات گزارش</h2>
+      <div class="grid2">
+        <div><label>ماه</label><select id="repMonth"></select></div>
+        <div><label>تاریخ</label><input id="repDate" placeholder="۱۴۰۵/۱۰/۰۴"></div>
+        <div><label>شماره ردیف (خودکار)</label><input id="repNo" readonly></div>
+        <div><label>سربرگ</label><input value="دفتر فنی نیرو اعتماد" readonly></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>شرح کارهای انجام شده</h2>
+      <div id="workRows"></div>
+      <button class="btn ghost" id="addWork">+ افزودن کار</button>
+      <div class="hint">هر کار را در یک ردیف جدا بنویسید. شماره ردیف‌ها در خروجی خودکار درج می‌شود.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ok" id="printRep">🖨️ خروجی PDF گزارش</button>
+    </div>
+  </section>
+</div>
+
+<!-- print sheets (only visible when printing) -->
+<div id="finPrint" class="sheet"></div>
+<div id="repPrint" class="sheet"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const toFa = x => String(x).replace(/\d/g, d => FA[d]);
+const toEn = s => String(s).replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const parseMoney = s => Number(toEn(s).replace(/[^\d-]/g, '')) || 0;
+const fmt = n => toFa(Math.round(n).toLocaleString('en-US'));
+const pad = n => (n < 10 ? '0' : '') + n;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Gregorian -> Jalali */
+function g2j(gy, gm, gd){
+  const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+  const gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 355666 + 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) + gd + gdm[gm-1];
+  let jy = -1595 + 33*Math.floor(days/12053); days %= 12053;
+  jy += 4*Math.floor(days/1461); days %= 1461;
+  if (days > 365){ jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  const jm = days < 186 ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+  const jd = 1 + (days < 186 ? days % 31 : (days-186) % 30);
+  return [jy, jm, jd];
+}
+const now = new Date();
+const [TY, TM, TD] = g2j(now.getFullYear(), now.getMonth()+1, now.getDate());
+const TODAY = `${TY}/${pad(TM)}/${pad(TD)}`;
+
+/* ---------- state ---------- */
+const KEY = 'supervisor_app_v2';
+const DEF = {
+  counter: 9,                  // شماره بعدی = counter + 1 → اولین خروجی ۱۰
+  fin: { month: TM, year: TY, date: TODAY, exps: [{d:'',a:0}], deds: [{d:'',a:0}], paid: 0, prev: 0 },
+  rep: { month: TM, date: TODAY, items: [''] }
+};
+let S;
+try {
+  let saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (!saved) {
+    // انتقال اطلاعات نسخه قبلی؛ شماره ردیف از ۱۰ شروع می‌شود
+    const old = JSON.parse(localStorage.getItem('supervisor_app') || 'null');
+    if (old) saved = { ...old, counter: DEF.counter };
+  }
+  S = saved ? {
+    ...DEF, ...saved,
+    fin: {...DEF.fin, ...(saved.fin||{})},
+    rep: {...DEF.rep, ...(saved.rep||{})}
+  } : JSON.parse(JSON.stringify(DEF));
+} catch(e){ S = JSON.parse(JSON.stringify(DEF)); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const sum = arr => arr.reduce((t, x) => t + (Number(x.a) || 0), 0);
+const nextNo = () => S.counter + 1;
+
+/* ---------- money inputs ---------- */
+function bindMoney(el, obj, prop){
+  el.value = obj[prop] ? fmt(obj[prop]) : '';
+  el.oninput = () => { obj[prop] = parseMoney(el.value); recalcFin(); save(); };
+  el.onblur  = () => { el.value = obj[prop] ? fmt(obj[prop]) : ''; };
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  $('#fin').hidden = b.dataset.tab !== 'fin';
+  $('#rep').hidden = b.dataset.tab !== 'rep';
+});
+
+/* ---------- selects ---------- */
+function fillMonths(sel){ sel.innerHTML = MONTHS.map((m,i) => `<option value="${i+1}">${m}</option>`).join(''); }
+fillMonths($('#finMonth'));
+fillMonths($('#repMonth'));
+
+/* ---------- finance rows ---------- */
+function renderRows(key, box){
+  box.innerHTML = '';
+  S.fin[key].forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const t = document.createElement('input');
+    t.placeholder = key === 'exps' ? 'شرح هزینه' : 'شرح کسر';
+    t.value = it.d;
+    t.oninput = () => { it.d = t.value; save(); };
+    const m = document.createElement('input');
+    m.className = 'money'; m.inputMode = 'numeric'; m.placeholder = '۰';
+    bindMoney(m, it, 'a');
+    const del = document.createElement('button');
+    del.className = 'icon'; del.textContent = '✕'; del.title = 'حذف';
+    del.onclick = () => {
+      S.fin[key].splice(idx, 1);
+      if (!S.fin[key].length) S.fin[key].push({d:'', a:0});
+      renderRows(key, box); recalcFin(); save();
+    };
+    row.append(t, m, del);
+    box.appendChild(row);
+  });
+}
+
+function recalcFin(){
+  const f = S.fin;
+  const exp = sum(f.exps), ded = sum(f.deds);
+  const end = f.prev + exp - f.paid - ded;
+  $('#expTotal').textContent = fmt(exp);
+  $('#dedTotal').textContent = fmt(ded);
+  $('#rPrev').textContent = fmt(f.prev);
+  $('#rExp').textContent  = fmt(exp);
+  $('#rPaid').textContent = fmt(f.paid);
+  $('#rDed').textContent  = fmt(ded);
+  $('#rEnd').textContent  = fmt(end);
+  $('#rEndLabel').textContent = end >= 0 ? 'طلب تا آخر ماه' : 'مانده بستانکاری';
+}
+
+$('#addExp').onclick = () => { S.fin.exps.push({d:'',a:0}); renderRows('exps', $('#expRows')); save(); };
+$('#addDed').onclick = () => { S.fin.deds.push({d:'',a:0}); renderRows('deds', $('#dedRows')); save(); };
+$('#finYear').oninput = e => { S.fin.year = parseInt(toEn(e.target.value)) || TY; save(); };
+$('#finMonth').onchange = e => { S.fin.month = +e.target.value; save(); };
+$('#finDate').oninput = e => { S.fin.date = toEn(e.target.value); save(); };
+
+function renderFin(){
+  $('#finMonth').value = S.fin.month;
+  $('#finYear').value = toFa(S.fin.year);
+  $('#finDate').value = toFa(S.fin.date);
+  $('#finNo').value = toFa(nextNo());
+  renderRows('exps', $('#expRows'));
+  renderRows('deds', $('#dedRows'));
+  bindMoney($('#paid'), S.fin, 'paid');
+  bindMoney($('#prevBal'), S.fin, 'prev');
+  recalcFin();
+}
+
+/* ---------- carry to next month ---------- */
+$('#carry').onclick = () => {
+  const f = S.fin;
+  const end = f.prev + sum(f.exps) - f.paid - sum(f.deds);
+  if (!confirm(`طلب تا آخر ماه (${fmt(end)} تومان) به‌عنوان «طلب از ماه قبل» ماه بعد ثبت و فرم پاک شود؟`)) return;
+  f.prev = end;
+  f.paid = 0;
+  f.exps = [{d:'',a:0}];
+  f.deds = [{d:'',a:0}];
+  f.month += 1;
+  if (f.month > 12){ f.month = 1; f.year += 1; }
+  save();
+  renderFin();
+};
+
+/* ---------- work rows ---------- */
+function renderWork(){
+  const box = $('#workRows');
+  box.innerHTML = '';
+  S.rep.items.forEach((txt, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row work';
+    const n = document.createElement('div');
+    n.className = 'num-badge'; n.textContent = toFa(idx + 1);
+    const t = document.createElement('input');
+    t.placeholder = 'شرح کار انجام‌شده';
+    t.value = txt;
+    t.oninput = () => { S.rep.items[idx] = t.value; save(); };
+    const del = document.createElement('button');
+    del.className = 'icon'; del.textContent = '✕';
+    del.onclick = () => {
+      S.rep.items.splice(idx, 1);
+      if (!S.rep.items.length) S.rep.items.push('');
+      renderWork(); save();
+    };
+    row.append(n, t, del);
+    box.appendChild(row);
+  });
+}
+$('#addWork').onclick = () => { S.rep.items.push(''); renderWork(); save(); };
+$('#repMonth').onchange = e => { S.rep.month = +e.target.value; save(); };
+$('#repDate').oninput = e => { S.rep.date = toEn(e.target.value); save(); };
+
+function renderRep(){
+  $('#repMonth').value = S.rep.month;
+  $('#repDate').value = toFa(S.rep.date);
+  $('#repNo').value = toFa(nextNo());
+  renderWork();
+}
+
+/* ---------- print sheets ---------- */
+/* ساختار: نام دفتر (بالا) ← تاریخ و شماره ردیف ← عنوان ← جدول */
+function sheetHead(title, date, no){
+  return `
+    <div class="org">دفتر فنی نیرو اعتماد</div>
+    <div class="dn"><span>تاریخ : ${toFa(date)}</span><span>شماره : ${toFa(no)}</span></div>
+    <div class="ttl">${title}</div>`;
+}
+
+function buildFinPrint(){
+  const f = S.fin;
+  const exp = sum(f.exps), ded = sum(f.deds);
+  const end = f.prev + exp - f.paid - ded;
+  const no = nextNo();
+  const expRows = f.exps.filter(x => x.d || x.a).map((x, i) =>
+    `<tr><td class="c">${toFa(i+1)}</td><td>${esc(x.d) || '—'}</td><td class="n">${fmt(x.a)}</td></tr>`).join('');
+  const dedRows = f.deds.filter(x => x.d || x.a).map(x =>
+    `<tr><td class="c">کسر</td><td>${esc(x.d) || '—'}</td><td class="n">− ${fmt(x.a)}</td></tr>`).join('');
+
+  $('#finPrint').innerHTML = `
+    ${sheetHead(`صورت وضعیت ${MONTHS[f.month-1]} ${toFa(f.year)}`, f.date, no)}
+    <table>
+      <thead><tr><th class="c">ردیف</th><th>شرح</th><th style="width:150px">مبلغ (تومان)</th></tr></thead>
+      <tbody>
+        ${expRows || '<tr><td class="c">—</td><td>—</td><td class="n">—</td></tr>'}
+        <tr class="sum"><td colspan="2">جمع کل مخارج</td><td class="n">${fmt(exp)}</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <tbody>
+        <tr><td>پرداختی / دریافت مجموعه</td><td class="n">${fmt(f.paid)}</td></tr>
+        ${dedRows}
+        <tr><td>طلب از ماه قبل</td><td class="n">${fmt(f.prev)}</td></tr>
+        <tr class="end"><td>${end >= 0 ? 'طلب تا آخر ماه' : 'مانده بستانکاری'}</td><td class="n">${fmt(end)}</td></tr>
+      </tbody>
+    </table>
+    `;
+}
+
+function buildRepPrint(){
+  const r = S.rep;
+  const items = r.items.filter(x => x.trim());
+  const rows = items.length
+    ? items.map((x, i) => `<tr><td class="c">${toFa(i+1)}</td><td>${esc(x)}</td></tr>`).join('')
+    : `<tr><td class="c">—</td><td>—</td></tr>`;
+
+  $('#repPrint').innerHTML = `
+    ${sheetHead(`شرح کارهای انجام شده — ${MONTHS[r.month-1]}`, r.date, nextNo())}
+    <table>
+      <thead><tr><th class="c">ردیف</th><th>شرح کار</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="sign"><div>امضا</div></div>`;
+}
+
+/* هر بار خروجی گرفتن: صفحه ساخته می‌شود، شماره ردیف یکی زیاد می‌شود، سپس چاپ/ذخیره PDF */
+function printDoc(kind){
+  if (kind === 'fin') buildFinPrint(); else buildRepPrint();
+  S.counter = nextNo();
+  save();
+  renderFin(); renderRep();
+  document.body.dataset.print = kind;
+  setTimeout(() => window.print(), 80);
+}
+$('#printFin').onclick = () => printDoc('fin');
+$('#printRep').onclick = () => printDoc('rep');
+window.addEventListener('afterprint', () => { delete document.body.dataset.print; });
+
+/* ---------- init ---------- */
+renderFin();
+renderRep();
+
+/* service worker (نصب به‌عنوان اپ) */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
